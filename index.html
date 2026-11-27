@@ -182,6 +182,32 @@
     .grid{grid-auto-columns:78vw} .creds{grid-auto-columns:70vw} .jobs{grid-auto-columns:80vw}
     .artboard>section{padding:9vh 7vw}
   }
+  @media (max-width:600px){
+    #status{display:none} #hud{padding:4px;left:auto;right:12px;bottom:12px}
+    h1{font-size:clamp(52px,17vw,80px)}
+    .lede{font-size:16px;margin-top:18px}
+    .links{margin-top:20px}
+    .portrait{width:min(170px,45vw)!important}
+    .portrait figcaption{display:none}
+    .jobs{grid-template-rows:none}
+    .stack{display:grid;grid-auto-flow:column;grid-auto-columns:78vw;column-gap:20px;width:auto;border:0}
+    .row{grid-template-columns:1fr;border-top:1px solid var(--line);border-bottom:0;align-content:start}
+  }
+  @media (max-height:540px){
+    .artboard>header,.artboard>section{padding:4vh 5vw 7vh}
+    .hero{grid-template-columns:minmax(0,1fr) 40vh!important;gap:5vw}
+    .portrait{width:40vh!important;justify-self:end}
+    .portrait figcaption{display:none}
+    h1{font-size:clamp(40px,17vh,84px)}
+    .eyebrow{margin-bottom:10px}
+    .lede{font-size:14px;line-height:1.45;margin-top:12px}
+    .links{margin-top:14px;gap:8px} .links a,.links span{padding:6px 12px}
+    h2{font-size:clamp(30px,12vh,56px);margin-bottom:14px}
+    .sub{display:none}
+    .grid,.creds,.jobs{grid-template-rows:none}
+    .stack{display:grid;grid-auto-flow:column;grid-auto-columns:300px;column-gap:20px;width:auto;border:0}
+    .row{grid-template-columns:1fr;gap:10px;border-top:1px solid var(--line);border-bottom:0;align-content:start}
+  }
   @media print{ #stage{position:static} #track{display:block;width:auto;transform:none!important} .artboard{display:block} .artboard>header,.artboard>section{height:auto;width:auto} #progress{display:none} }
 </style>
 </head>
@@ -478,6 +504,20 @@
   /* ---- vertical scrolling drives one smooth horizontal strip ---- */
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let maxX = 0, curX = 0, tgtX = 0;
+  // shrink any panel whose content is taller than the screen (short laptops, phones on their side)
+  function fitPanels() {
+    $$('#cv > header, #cv > section').forEach(p => {
+      p.style.zoom = '';
+      const kids = [...p.children].filter(k => k.offsetParent !== null);
+      if (!kids.length) return;
+      const cs = getComputedStyle(p);
+      const top = Math.min(...kids.map(k => k.getBoundingClientRect().top));
+      const bottom = Math.max(...kids.map(k => k.getBoundingClientRect().bottom));
+      const room = p.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const need = bottom - top;
+      if (need > room) p.style.zoom = Math.max(0.55, room / need).toFixed(3);
+    });
+  }
   function measure() {
     maxX = Math.max(0, track.scrollWidth - innerWidth);
     document.body.style.height = (maxX + innerHeight) + 'px';
@@ -494,6 +534,7 @@
     bar.style.transform = `scaleX(${maxX ? curX / maxX : 0})`;
     requestAnimationFrame(tick);
   })();
+  fitPanels();
   measure();
   function updateDims() {
     const r = $('#cv').getBoundingClientRect();
@@ -919,7 +960,7 @@
   let resizeTimer = 0;
   addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (state === 'building') relock(); measure(); sizeLayer(); updateDims(); }, 150);
+    resizeTimer = setTimeout(() => { fitPanels(); if (state === 'building') relock(); measure(); sizeLayer(); updateDims(); }, 150);
   });
 
   /* ---- boot ---- */
@@ -930,7 +971,9 @@
     hud.hidden = false; playBtn.hidden = false;
     setStatus('Motion reduced');
   } else {
-    start();                               // builds as you scroll; no button needed
+    // wait for the heading font (up to 1.5 s) so measurements match what is drawn, then build as you scroll
+    Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), sleep(1500)])
+      .then(() => { fitPanels(); measure(); start(); });
   }
 })();
 </script>
