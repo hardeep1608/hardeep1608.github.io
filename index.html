@@ -301,7 +301,7 @@
 
 <div id="hud" hidden>
   <span id="status" aria-live="polite"></span>
-  <span class="keys"><kbd>R</kbd> replay <kbd>Esc</kbd> skip</span>
+  <span class="keys">Scroll to build · <kbd>R</kbd> replay <kbd>Esc</kbd> skip</span>
   <button class="btn" id="skip" hidden>Skip</button>
   <button class="btn" id="replay" hidden>Replay</button>
   <button class="btn" id="play-anyway" hidden>Play anyway</button>
@@ -345,6 +345,8 @@
     texts.set(el, list);
   });
 
+  let observer = null;
+  const typedDone = new Set();
   let runId = 0, state = 'idle', userScrolled = false, built = 0, t0 = 0, driftTimer = 0;
   const live = id => id === runId;
   const setStatus = s => (statusEl.textContent = s);
@@ -460,7 +462,7 @@
         active = active || list[list.length - 1];
         if (caret.previousSibling !== active.node) active.node.parentNode.insertBefore(caret, active.node.nextSibling);
         if (p < 1) requestAnimationFrame(frame);
-        else { caret.remove(); resolve(); }
+        else { caret.remove(); typedDone.add(el); resolve(); }
       };
       requestAnimationFrame(frame);
     });
@@ -507,6 +509,7 @@
 
   /* ---- reset / finish ---- */
   function prepare() {
+    typedDone.clear();
     buildEls.forEach(el => el.classList.remove('shown'));
     const typedEls = [...texts.keys()];
     typedEls.forEach(el => { el.style.minHeight = ''; texts.get(el).forEach(t => (t.node.data = t.text)); });
@@ -523,6 +526,7 @@
   }
   function clearOverlays() {
     clearTimeout(driftTimer);
+    if (observer) { observer.disconnect(); observer = null; }
     $$('.box', layer).forEach(b => b.remove());
     $$('.caret').forEach(c => c.remove());
     const s = $('#swarm'); if (s) s.remove();
@@ -546,7 +550,7 @@
   async function start() {
     const id = ++runId;
     clearOverlays();
-    state = 'building'; built = 0; userScrolled = false; t0 = performance.now();
+    state = 'building'; built = 0; userScrolled = true; t0 = performance.now();   // the reader drives the scroll
     intro.hidden = true; hud.hidden = false;
     skipBtn.hidden = false; replayBtn.hidden = true; playBtn.hidden = true;
     root.classList.add('pending');
@@ -575,13 +579,30 @@
     if (!live(id)) return;
     drift(id);
 
-    // sections in reading order, a few at a time
-    const queue = $$('[data-section]').sort((a, b) => {
+    // sections build as they scroll into view, in reading order
+    const sections = $$('[data-section]').sort((a, b) => {
       const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
       return (ra.top - rb.top) || (ra.left - rb.left);
     });
+    const queue = [], queued = new Set();
+    let remaining = sections.length;
+    const enqueueUpTo = target => {
+      // queue the visible section plus anything above it not yet built, so a jump down still fills in the page
+      const lastIdx = sections.indexOf(target);
+      for (let i = 0; i <= lastIdx; i++) {
+        const s = sections[i];
+        if (!queued.has(s)) { queued.add(s); queue.push(s); observer.unobserve(s); }
+      }
+    };
+    observer = new IntersectionObserver(entries => {
+      if (!live(id)) return;
+      entries.filter(e => e.isIntersecting).forEach(e => enqueueUpTo(e.target));
+    }, { rootMargin: '0px 0px -15% 0px', threshold: 0.01 });
+    sections.forEach(s => observer.observe(s));
+
     const worker = async () => {
-      while (queue.length && live(id)) {
+      while (remaining > 0 && live(id)) {
+        if (!queue.length) { await sleep(120); continue; }
         const sec = queue.shift();
         const pending = [];
         for (const el of $$('[data-build]', sec)) {
@@ -592,10 +613,12 @@
           await sleep(120);
         }
         await Promise.all(pending);
+        remaining--;
       }
     };
     await Promise.all(Array.from({ length: SECTION_CONCURRENCY }, (_, i) => sleep(i * 350).then(worker)));
     if (!live(id)) return;
+    observer.disconnect();
     await finale(id);
   }
 
@@ -768,15 +791,23 @@
 
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,textarea,[contenteditable]')) return;
-    if (e.code === 'Space' && state === 'idle') { e.preventDefault(); start(); }
-    else if (e.key === 'r' || e.key === 'R') start();
+    if (e.key === 'r' || e.key === 'R') start();
     else if (e.key === 'Escape' && state === 'building') skip();
-    else if (state === 'building' && ['Space', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.code)) userScrolled = true;
   });
-  const stopFollowing = () => { if (state === 'building') userScrolled = true; };
-  addEventListener('wheel', stopFollowing, { passive: true });
-  addEventListener('touchmove', stopFollowing, { passive: true });
-  addEventListener('resize', () => { sizeLayer(); updateDims(); });
+  // re-measure reserved heights when the window changes size mid-build, so the layout stays true
+  function relock() {
+    const typing = new Set($$('.caret').map(c => c.closest('[data-type]')));
+    const todo = [...texts.keys()].filter(el => !typedDone.has(el) && !typing.has(el));
+    typedDone.forEach(el => (el.style.minHeight = ''));
+    todo.forEach(el => { el.style.minHeight = ''; texts.get(el).forEach(t => (t.node.data = t.text)); });
+    const hs = todo.map(el => el.getBoundingClientRect().height);
+    todo.forEach((el, i) => { el.style.minHeight = hs[i] + 'px'; texts.get(el).forEach(t => (t.node.data = '')); });
+  }
+  let resizeTimer = 0;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (state === 'building') relock(); sizeLayer(); updateDims(); }, 150);
+  });
 
   /* ---- boot ---- */
   updateDims();
@@ -786,7 +817,7 @@
     hud.hidden = false; playBtn.hidden = false;
     setStatus('Motion reduced');
   } else {
-    intro.hidden = false;
+    start();                               // builds as you scroll; no button needed
   }
 })();
 </script>
