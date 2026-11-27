@@ -9,116 +9,144 @@
   document.documentElement.classList.add('js');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('pending');
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0a0a0b">
 <style>
   :root{
-    --paper:#f1f0ec; --dot:#d3d1c8; --ink:#17171b; --muted:#6c6b73; --body:#3d3d44;
-    --line:#e6e4de; --accent:#2f6bff;
-    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --bg:#0a0a0b; --dot:#1b1b1f; --ink:#f2f2ee; --muted:#8b8b93; --body:#b9b9c0;
+    --line:#26262b; --card:#111114; --accent:#e4ff3c; --wire:#3d7bff;
+    --display:"Anton","Bebas Neue","Oswald",Impact,"Arial Narrow Bold",sans-serif;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
   [hidden]{display:none!important}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;background:var(--bg);overflow-x:clip}
   body{
     margin:0; color:var(--ink); font:16px/1.6 var(--sans); -webkit-font-smoothing:antialiased;
-    background:var(--paper) radial-gradient(var(--dot) 1px, transparent 1.3px) 0 0/22px 22px;
+    background:var(--bg) radial-gradient(var(--dot) 1px, transparent 1.3px) 0 0/24px 24px;
   }
-  a{color:inherit;text-underline-offset:3px;text-decoration-color:rgba(23,23,27,.3)}
-  a:hover{text-decoration-color:var(--accent)}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--accent);color:#000}
 
-  /* ---------- the CV itself ---------- */
-  .frame-label{max-width:1080px;margin:44px auto 8px;padding:0 2px;display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted)}
-  .artboard{max-width:1080px;margin:0 auto 96px;background:#fff;padding:76px 84px 60px;
-    box-shadow:0 0 0 1px rgba(0,0,0,.04),0 18px 50px -20px rgba(0,0,0,.18)}
-  .hero{max-width:720px}
-  .eyebrow{margin:0 0 18px;font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-  h1{margin:0;font:400 clamp(44px,7vw,76px)/1.02 var(--serif);letter-spacing:-.02em}
-  .lede{margin:22px 0 0;font-size:20px;line-height:1.5;color:var(--body);max-width:36em}
-  .links,.pills{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-  .links{margin-top:28px;gap:10px 22px;font-size:15px}
-  .cols{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:72px;margin-top:72px}
-  section+section{margin-top:52px}
-  h2{margin:0 0 20px;padding-bottom:10px;border-bottom:1px solid var(--line);
-    font:500 11.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-  h3{margin:0;font-size:17px;line-height:1.4;font-weight:600}
-  .side h3{font-size:15px}
-  .meta{margin:2px 0 0;font:12.5px/1.5 var(--mono);color:var(--muted)}
-  .main>section>p{margin:0;color:var(--body)}
-  .job+.job{margin-top:28px}
-  .job p:last-child,.project p{margin:8px 0 0;color:var(--body)}
-  .project{padding:16px 18px;border:1px solid var(--line);border-radius:10px}
-  .project+.project{margin-top:12px}
-  .pills li{padding:4px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:#fafaf8}
-  .edu+.edu{margin-top:18px}
-  .side p{margin:0;font-size:14.5px;color:var(--body)}
-  .foot{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--muted)}
+  /* ---------- page ---------- */
+  .frame-label{max-width:1180px;margin:22px auto 0;padding:0 32px;display:flex;justify-content:space-between;font:11px var(--mono);color:#4a4a52;letter-spacing:.06em}
+  .artboard{max-width:1180px;margin:0 auto;padding:0 32px 40px}
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:center;min-height:calc(100vh - 60px);padding:40px 0 60px}
+  .eyebrow{margin:0 0 22px;font:600 12px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+  h1{margin:0;font:400 clamp(64px,11vw,148px)/.88 var(--display);text-transform:uppercase;letter-spacing:.005em}
+  .lede{margin:28px 0 0;font-size:19px;line-height:1.55;color:var(--body);max-width:34em}
+  .links{list-style:none;margin:34px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+  .links li{font:500 13px var(--sans)}
+  .links a,.links span{display:inline-block;padding:9px 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);transition:border-color .2s,background .2s,color .2s}
+  .links a:hover{border-color:var(--accent);color:var(--accent)}
+  .links .primary{background:var(--accent);border-color:var(--accent);color:#000;font-weight:600}
+  .links .primary:hover{background:transparent;color:var(--accent)}
+  .portrait{position:relative;margin:0;justify-self:end;width:min(340px,100%);aspect-ratio:1}
+  .portrait::before{content:"";position:absolute;inset:-6% -10% 10% 14%;border-radius:50%;background:var(--accent)}
+  .portrait img{position:relative;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+  .portrait figcaption{position:absolute;left:-14px;bottom:18px;padding:6px 10px;background:var(--ink);color:#000;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:3px}
+
+  section.block{padding:84px 0 0}
+  h2{margin:0;font:400 clamp(42px,6vw,76px)/.92 var(--display);text-transform:uppercase;letter-spacing:.005em}
+  .sub{margin:14px 0 34px;color:var(--muted);font-size:15px;max-width:44em}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .project{position:relative;padding:22px 22px 24px;background:var(--card);border:1px solid var(--line);border-radius:6px;transition:border-color .25s,transform .25s}
+  .project:hover{border-color:#3a3a42;transform:translateY(-2px)}
+  .tag{display:inline-block;margin:0 0 16px;padding:3px 7px;border:1px solid var(--accent);color:var(--accent);font:600 10.5px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:2px}
+  .num{position:absolute;right:20px;top:20px;font:500 11px var(--mono);color:#45454c}
+  h3{margin:0;font:400 25px/1.05 var(--display);text-transform:uppercase;letter-spacing:.01em}
+  h3 a{border-bottom:2px solid var(--accent)}
+  .project p{margin:12px 0 0;color:var(--body);font-size:14.5px;line-height:1.55}
+
+  .jobs{border-top:1px solid var(--line)}
+  .job{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;padding:26px 0;border-bottom:1px solid var(--line)}
+  .job .meta{margin:4px 0 0;font:12px/1.6 var(--mono);color:var(--muted)}
+  .job h3{font-size:24px}
+  .job .role{margin:6px 0 0;font:600 12px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+  .job p.what{margin:10px 0 0;color:var(--body);font-size:15px}
+
+  .stack{border-top:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+  .row .label{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .pills{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .pills li{padding:7px 12px;border:1px solid var(--line);border-radius:3px;background:var(--card);font:400 17px/1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+  .pills li:first-child{background:var(--accent);border-color:var(--accent);color:#000}
+
+  .creds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .cred{padding:22px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+  .cred .meta{margin:8px 0 0;font:12px/1.5 var(--mono);color:var(--muted)}
+
+  .cta{padding:130px 0 40px;text-align:center}
+  .cta h2{font-size:clamp(52px,9vw,120px)}
+  .cta p{margin:18px auto 0;color:var(--body);max-width:30em}
+  .cta .links{justify-content:center}
+  .foot{margin-top:70px;padding:22px 0 30px;border-top:1px solid var(--line);font:11.5px var(--mono);color:#5b5b63;text-align:center}
   .foot p{margin:0}
 
   /* ---------- build states ---------- */
   [data-build]{transition:opacity .35s ease}
   .pending [data-build]{opacity:0}
   .pending [data-build].shown{opacity:1}
-  .pending .pop.shown li{animation:pop .45s cubic-bezier(.2,.8,.3,1.25) calc(var(--i,0)*60ms) both}
+  .pending .pop.shown li{animation:pop .45s cubic-bezier(.2,.8,.3,1.25) calc(var(--i,0)*55ms) both}
   @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.92)}}
-  .caret{display:inline-block;width:2px;height:1em;margin-left:1px;vertical-align:-.12em;background:var(--accent);animation:blink .9s steps(1) infinite}
+  .caret{display:inline-block;width:2px;height:.9em;margin-left:2px;vertical-align:-.1em;background:var(--accent);animation:blink .9s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
 
   /* ---------- cursors & frames ---------- */
   #layer{position:absolute;left:0;top:0;width:100%;height:0;overflow:hidden;pointer-events:none;z-index:50}
   .cur{position:absolute;left:0;top:0;opacity:0;will-change:transform;transform:translate(-60px,-60px)}
-  .cur svg{display:block;width:18px;height:22px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.28))}
+  .cur svg{display:block;width:18px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
   .cur path{fill:var(--c);stroke:#fff;stroke-width:1.4;stroke-linejoin:round}
-  .cur .tag{position:absolute;left:13px;top:19px;padding:4px 7px;border-radius:3px 9px 9px 9px;
-    background:var(--c);color:#fff;font:600 11px/1 var(--sans);white-space:nowrap}
-  .box{position:absolute;width:0;height:0;border:1.5px solid var(--accent);transition:opacity .4s}
-  .box i{position:absolute;width:7px;height:7px;background:#fff;border:1.5px solid var(--accent);opacity:0;transition:opacity .2s}
+  .cur .tag{position:absolute;left:13px;top:19px;margin:0;padding:4px 7px;border:0;border-radius:3px 9px 9px 9px;
+    background:var(--c);color:#fff;font:600 11px/1 var(--sans);letter-spacing:0;text-transform:none;white-space:nowrap}
+  .box{position:absolute;width:0;height:0;border:1.5px solid var(--wire);background:rgba(61,123,255,.05);transition:opacity .4s}
+  .box i{position:absolute;width:7px;height:7px;background:var(--bg);border:1.5px solid var(--wire);opacity:0;transition:opacity .2s}
   .box i:nth-child(1){left:-4px;top:-4px} .box i:nth-child(2){right:-4px;top:-4px}
   .box i:nth-child(3){left:-4px;bottom:-4px} .box i:nth-child(4){right:-4px;bottom:-4px}
   .box .size{position:absolute;left:50%;bottom:-25px;transform:translateX(-50%);padding:4px 6px;border-radius:4px;
-    background:var(--accent);color:#fff;font:500 11px/1 var(--mono);white-space:nowrap;opacity:0;transition:opacity .2s}
+    background:var(--wire);color:#fff;font:500 11px/1 var(--mono);white-space:nowrap;opacity:0;transition:opacity .2s}
   .box.labeled i,.box.labeled .size{opacity:1}
   .box.out{opacity:0}
 
-  #swarm{position:fixed;inset:0;z-index:80;overflow:hidden;pointer-events:none;background:rgba(241,240,236,0);transition:background .6s}
-  #swarm.on{background:rgba(241,240,236,.92)}
-  .portrait-final{position:absolute;border-radius:50%;object-fit:cover;opacity:0;transform:scale(.97);
-    transition:opacity 1.1s ease,transform 1.4s cubic-bezier(.2,.8,.2,1);box-shadow:0 30px 70px -30px rgba(0,0,0,.45)}
-  .portrait-final.on{opacity:1;transform:none}
+  #swarm{position:fixed;inset:0;z-index:80;overflow:hidden;pointer-events:none;background:rgba(10,10,11,0);transition:background .6s}
+  #swarm.on{background:rgba(10,10,11,.94)}
   .mini{position:absolute;left:0;top:0;width:var(--s);height:calc(var(--s)*1.25);background:var(--c);will-change:transform,opacity;
     clip-path:polygon(0 0,0 80%,24% 62%,42% 100%,58% 93%,42% 57%,74% 57%)}
+  .portrait-final{position:absolute;border-radius:50%;object-fit:cover;opacity:0;transform:scale(.97);filter:grayscale(1);
+    transition:opacity 1.1s ease,transform 1.4s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 0 10px var(--accent)}
+  .portrait-final.on{opacity:1;transform:none}
 
   /* ---------- chrome ---------- */
-  #intro{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px}
-  #intro .card{max-width:380px;padding:30px 32px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:14px;
-    box-shadow:0 24px 60px -24px rgba(0,0,0,.25)}
-  #intro h2{border:0;padding:0;margin:0 0 10px}
-  #intro p{margin:0 0 22px;color:var(--body);font-size:15px}
-  #intro small{display:block;margin-top:14px;font:12px var(--mono);color:var(--muted)}
-  .btn{font:500 12.5px var(--sans);padding:6px 11px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
-  .btn:hover{border-color:#cfccc4}
-  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-size:14px;padding:10px 18px}
-  .btn.link{border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:4px}
-  kbd{font:11px var(--mono);padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:#fff}
+  #intro{display:none!important}
+  .btn{font:500 12px var(--sans);padding:6px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  kbd{font:11px var(--mono);padding:1px 5px;border:1px solid #33333a;border-bottom-width:2px;border-radius:4px;background:#16161a;color:var(--ink)}
   #hud{position:fixed;left:16px;bottom:16px;z-index:95;display:flex;gap:14px;align-items:center;padding:7px 8px 7px 12px;
-    background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-    border:1px solid var(--line);border-radius:10px;font:12px var(--mono);color:var(--muted)}
-  #avatars{position:fixed;top:12px;right:18px;z-index:95;display:flex;padding-left:8px}
-  .av{width:24px;height:24px;margin-left:-7px;border-radius:50%;border:2px solid #fff;background:var(--c);color:#fff;
+    background:rgba(17,17,20,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:8px;font:11.5px var(--mono);color:var(--muted)}
+  #avatars{position:fixed;top:14px;right:18px;z-index:95;display:flex;padding-left:8px}
+  .av{width:24px;height:24px;margin-left:-7px;border-radius:50%;border:2px solid var(--bg);background:var(--c);color:#fff;
     font:600 10px/20px var(--sans);text-align:center;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s,box-shadow .2s}
   .av.on{opacity:1;transform:none}
   .av.busy{box-shadow:0 0 0 2px var(--c);transform:translateY(1px)}
 
-  @media (max-width:860px){
-    .artboard{padding:44px 24px 40px;margin:0 10px 72px}
-    .frame-label{margin:24px 12px 8px}
-    .cols{grid-template-columns:1fr;gap:52px;margin-top:52px}
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;min-height:0;gap:40px;padding-top:56px}
+    .portrait{justify-self:start;width:min(260px,70%)}
+    .grid,.creds{grid-template-columns:1fr 1fr}
+    .job,.row{grid-template-columns:1fr;gap:8px}
   }
-  @media (max-width:600px){ #avatars{display:none} }
+  @media (max-width:600px){
+    .artboard,.frame-label{padding:0 18px}
+    .grid,.creds{grid-template-columns:1fr}
+    #avatars{display:none}
+  }
   @media (max-width:600px), (hover:none){ .keys{display:none} }
   @media print{
     #layer,#hud,#intro,#avatars,#swarm,.frame-label{display:none!important}
-    body{background:#fff} .artboard{box-shadow:none;margin:0;padding:0}
+    html,body{background:#fff;color:#000} .project,.cred,.pills li{background:#fff;color:#000}
     [data-build]{opacity:1!important}
   }
 </style>
@@ -129,160 +157,187 @@
 
 <main class="artboard" id="cv">
   <header class="hero" data-section>
-    <p class="eyebrow" data-build data-type>Portfolio · Information security &amp; AI automation</p>
-    <h1 data-build data-type>Hardeep Singh</h1>
-    <p class="lede" data-build data-type>Information Security Officer and builder. I protect confidential client data at a law firm, and I build secure automation and self-hosted AI with the same discipline: least privilege, TLS, signed webhooks, passkeys and a human approving every action that matters.</p>
-    <ul class="links pop" data-build>
-      <li style="--i:0"><a href="https://github.com/hardeep1608">GitHub</a></li>
-      <li style="--i:1">New York, NY</li>
-      <li style="--i:2">Security+ · CySA+ in progress</li>
-      <li style="--i:3"><a href="#" onclick="print();return false">Print / PDF</a></li>
-    </ul>
+    <div>
+      <p class="eyebrow" data-build data-type>Portfolio · Information security &amp; AI automation</p>
+      <h1 data-build data-type>Hardeep Singh</h1>
+      <p class="lede" data-build data-type>Information Security Officer and builder. I protect confidential client data at a law firm, and I build secure automation and self-hosted AI with the same discipline: least privilege, TLS, signed webhooks, passkeys and a human approving every action that matters.</p>
+      <ul class="links pop" data-build>
+        <li style="--i:0"><a class="primary" href="https://github.com/hardeep1608">GitHub ↗</a></li>
+        <li style="--i:1"><span>New York, NY</span></li>
+        <li style="--i:2"><span>Security+ · CySA+ in progress</span></li>
+      </ul>
+    </div>
+    <figure class="portrait" data-build>
+      <img src="me.jpg" alt="Hardeep Singh" width="340" height="340">
+      <figcaption>Securing · Building</figcaption>
+    </figure>
   </header>
 
-  <div class="cols">
-    <div class="main">
-      <section data-section>
-        <h2 data-build data-type>Security work</h2>
-        <article class="project" data-build data-type>
-          <h3><a href="https://github.com/hardeep1608/soc-analyst-lab">SOC analyst mini-lab</a></h3>
-          <p>Elasticsearch 8.11 and Kibana in Docker, 60+ simulated brute-force and phishing events, detection dashboards and alerts, and an incident report for each scenario.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>Penetration-testing lab</h3>
-          <p>Kali Linux with deliberately vulnerable targets on an isolated network, worked through on a structured, day-by-day curriculum.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>Vulnerability scanner</h3>
-          <p>A Python GUI over Nmap service detection, with JSON output, scan-time estimates and safe stopping.</p>
-        </article>
-      </section>
-
-      <section data-section>
-        <h2 data-build data-type>AI &amp; automation</h2>
-        <article class="project" data-build data-type>
-          <h3>Ember: self-hosted AI assistant</h3>
-          <p>A private voice and chat assistant on an Ubuntu home server, running open-weight models locally. Its 24/7 call desk sits on Oracle Cloud behind Caddy with automatic TLS, checks every Twilio webhook signature and asks me before connecting any caller.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>Ember for iOS</h3>
-          <p>A native Swift companion app with Face ID passkey sign-in, Keychain storage, device pairing and hands-free conversation.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>Court-order calendaring</h3>
-          <p>Apps Script and Claude read immigration court orders from email, put hearings and deadlines on the calendar and log every action. Anything it cannot read is flagged for a person instead of guessed.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>Hearing reminders &amp; notice tools</h3>
-          <p>Multilingual reminder calls to clients before hearings, a notice reader that files and calendars incoming notices, and task alerts for staff.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>FeeTrail encrypted ledger</h3>
-          <p>A retainer and receipt ledger with encryption at rest, record locks, a tamper-evident audit log and PDF reports, reached remotely over Tailscale instead of open ports.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>Document generator</h3>
-          <p>One form produces retainers, affidavits in English, Punjabi or Hindi, and case letters from a firm's own templates.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>Handoff</h3>
-          <p>An MCP server that hands coding tasks to local models, each in its own git worktree, for review before anything is merged.</p>
-        </article>
-      </section>
-
-      <section data-section>
-        <h2 data-build data-type>Home lab</h2>
-        <article class="project" data-build data-type>
-          <h3>Local language models</h3>
-          <p>Ollama, llama-swap and Open WebUI serving open-weight models on my own GPU, reached over Tailscale rather than exposed ports.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>Signed-command USB device</h3>
-          <p>A Raspberry Pi Pico W prototype that acts as a keyboard and only obeys signed commands, as a hardware path for voice-controlled screen automation.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>TV approval gate</h3>
-          <p>A small Android service on a Fire TV Stick that asks for approval before YouTube opens, with time-limited approve links and a web remote.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>Video study pipeline</h3>
-          <p>Share a YouTube link from the phone and the server downloads it, transcribes it with Whisper and cuts frames and contact sheets for study.</p>
-        </article>
-        <article class="project" data-build data-type>
-          <h3>Rule-based trading bot</h3>
-          <p>Paper-traded strategies for eight markets, chosen by walk-forward testing across decades of data, with fixed risk per trade and a circuit breaker.</p>
-        </article>
-      </section>
-
-      <section data-section>
-        <h2 data-build data-type>Experience</h2>
-        <article class="job" data-build data-type>
-          <h3>Information Security Officer, Agnihotri Law Group P.C.</h3>
-          <p class="meta">Feb 2026 – present · New York, NY</p>
-          <p>Own the security programme for a firm handling confidential client and case data: least-privilege access and MFA, wireless segmentation, audit-log monitoring, incident response and security awareness training.</p>
-        </article>
-        <article class="job" data-build data-type>
-          <h3>Junior Security Analyst, Law Office of Vinod J. Doddamani</h3>
-          <p class="meta">Nov 2024 – Dec 2025 · Queens, NY</p>
-          <p>Rolled out multi-factor authentication across office systems, set up the office phone network and maintained workstations.</p>
-        </article>
-        <article class="job" data-build data-type>
-          <h3>Technology Associate &amp; Developer, Law Office of Jana Junuz</h3>
-          <p class="meta">May 2023 – Nov 2024 · Queens, NY</p>
-          <p>Tuned Elasticsearch on AWS for sub-second search across 5,700+ documents and built Python indexing pipelines and a Java plagiarism checker.</p>
-        </article>
-        <article class="job" data-build data-type>
-          <h3>IT Support Specialist, KS Billing and Associates</h3>
-          <p class="meta">Sep 2022 – May 2023 · New York, NY</p>
-          <p>Supported staff and systems, and recovered deleted server data to keep the business running.</p>
-        </article>
-      </section>
+  <section class="block" data-section>
+    <h2 data-build data-type>Security work</h2>
+    <p class="sub" data-build data-type>Labs and tools for finding, watching and explaining threats.</p>
+    <div class="grid">
+      <article class="project" data-build data-type>
+        <span class="tag">Blue team</span><span class="num">01</span>
+        <h3><a href="https://github.com/hardeep1608/soc-analyst-lab">SOC analyst mini-lab ↗</a></h3>
+        <p>Elasticsearch 8.11 and Kibana in Docker, 60+ simulated brute-force and phishing events, detection dashboards and alerts, and an incident report for each scenario.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Red team</span><span class="num">02</span>
+        <h3>Penetration-testing lab</h3>
+        <p>Kali Linux with deliberately vulnerable targets on an isolated network, worked through on a structured, day-by-day curriculum.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Tooling</span><span class="num">03</span>
+        <h3>Vulnerability scanner</h3>
+        <p>A Python GUI over Nmap service detection, with JSON output, scan-time estimates and safe stopping.</p>
+      </article>
     </div>
+  </section>
 
-    <aside class="side">
-      <section data-section>
-        <h2 data-build data-type>Certifications</h2>
-        <div class="edu" data-build data-type>
-          <h3>CompTIA Security+ (SY0-701)</h3>
-          <p class="meta">March 2025</p>
-        </div>
-        <div class="edu" data-build data-type>
-          <h3>CompTIA CySA+</h3>
-          <p class="meta">In progress · Feb 2027</p>
-        </div>
-      </section>
-      <section data-section>
-        <h2 data-build data-type>Skills</h2>
-        <ul class="pills pop" data-build>
-          <li style="--i:0">Incident response</li><li style="--i:1">Log analysis</li>
-          <li style="--i:2">SIEM: Elastic, Splunk</li><li style="--i:3">Vulnerability management</li>
-          <li style="--i:4">Nmap, OpenVAS, Metasploit</li><li style="--i:5">IAM, MFA, passkeys</li>
-          <li style="--i:6">AWS, Oracle Cloud</li><li style="--i:7">Microsoft 365</li>
-          <li style="--i:8">Linux, SELinux</li><li style="--i:9">Docker, systemd</li>
-          <li style="--i:10">Caddy &amp; TLS</li><li style="--i:11">Tailscale</li>
-          <li style="--i:12">Python, Bash, Swift</li><li style="--i:13">Claude &amp; local LLMs</li>
-        </ul>
-      </section>
-      <section data-section>
-        <h2 data-build data-type>Education</h2>
-        <div class="edu" data-build data-type>
-          <h3>BS Computer Information Systems, Cyber Security Programming</h3>
-          <p class="meta">DeVry University · 2025 · Magna Cum Laude</p>
-        </div>
-        <div class="edu" data-build data-type>
-          <h3>AS Information Technology and Networking</h3>
-          <p class="meta">DeVry University · 2025</p>
-        </div>
-        <div class="edu" data-build data-type>
-          <h3>Certificate, Programming Essentials</h3>
-          <p class="meta">DeVry University · 2025 · With Honors</p>
-        </div>
-      </section>
-    </aside>
-  </div>
+  <section class="block" data-section>
+    <h2 data-build data-type>AI &amp; automation</h2>
+    <p class="sub" data-build data-type>Useful automation with a person approving anything that matters.</p>
+    <div class="grid">
+      <article class="project" data-build data-type>
+        <span class="tag">Self-hosted</span><span class="num">04</span>
+        <h3>Ember AI assistant</h3>
+        <p>A private voice and chat assistant on an Ubuntu home server, running open-weight models locally. Its 24/7 call desk sits behind Caddy with automatic TLS, checks every Twilio webhook signature and asks me before connecting any caller.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">iOS</span><span class="num">05</span>
+        <h3>Ember for iOS</h3>
+        <p>A native Swift companion app with Face ID passkey sign-in, Keychain storage, device pairing and hands-free conversation.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Automation</span><span class="num">06</span>
+        <h3>Court-order calendaring</h3>
+        <p>Apps Script and Claude read immigration court orders from email, put hearings and deadlines on the calendar and log every action. Anything unclear is flagged for a person instead of guessed.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Automation</span><span class="num">07</span>
+        <h3>Hearing reminders</h3>
+        <p>Multilingual reminder calls to clients before hearings, a notice reader that files and calendars incoming notices, and task alerts for staff.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Encrypted</span><span class="num">08</span>
+        <h3>FeeTrail ledger</h3>
+        <p>A retainer and receipt ledger with encryption at rest, record locks, a tamper-evident audit log and PDF reports, reached over Tailscale instead of open ports.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Automation</span><span class="num">09</span>
+        <h3>Document generator</h3>
+        <p>One form produces retainers, affidavits in English, Punjabi or Hindi, and case letters from a firm's own templates.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Dev tools</span><span class="num">10</span>
+        <h3>Handoff</h3>
+        <p>An MCP server that hands coding tasks to local models, each in its own git worktree, for review before anything is merged.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" data-section>
+    <h2 data-build data-type>Home lab</h2>
+    <p class="sub" data-build data-type>Things that run on my own hardware.</p>
+    <div class="grid">
+      <article class="project" data-build data-type>
+        <span class="tag">Local AI</span><span class="num">11</span>
+        <h3>Local language models</h3>
+        <p>Ollama, llama-swap and Open WebUI serving open-weight models on my own GPU, reached over Tailscale rather than exposed ports.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Hardware</span><span class="num">12</span>
+        <h3>Signed-command USB device</h3>
+        <p>A Raspberry Pi Pico W prototype that acts as a keyboard and only obeys signed commands, for voice-controlled screen automation.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Android</span><span class="num">13</span>
+        <h3>TV approval gate</h3>
+        <p>A small service on a Fire TV Stick that asks for approval before YouTube opens, with time-limited approve links and a web remote.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Pipeline</span><span class="num">14</span>
+        <h3>Video study pipeline</h3>
+        <p>Share a YouTube link from the phone and the server downloads it, transcribes it with Whisper and cuts frames and contact sheets for study.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">Research</span><span class="num">15</span>
+        <h3>Rule-based trading bot</h3>
+        <p>Paper-traded strategies for eight markets, chosen by walk-forward testing across decades of data, with fixed risk per trade and a circuit breaker.</p>
+      </article>
+      <article class="project" data-build data-type>
+        <span class="tag">This site</span><span class="num">16</span>
+        <h3>Self-building page</h3>
+        <p>One HTML file, no frameworks, eighteen cursors and a lot of requestAnimationFrame.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" data-section>
+    <h2 data-build data-type>Experience</h2>
+    <p class="sub" data-build data-type>Security and IT for legal practices in New York.</p>
+    <div class="jobs">
+      <article class="job" data-build data-type>
+        <p class="meta">Feb 2026 – present<br>New York, NY</p>
+        <div><h3>Agnihotri Law Group P.C.</h3><p class="role">Information Security Officer</p>
+        <p class="what">Own the security programme for a firm handling confidential client and case data: least-privilege access and MFA, wireless segmentation, audit-log monitoring, incident response and security awareness training.</p></div>
+      </article>
+      <article class="job" data-build data-type>
+        <p class="meta">Nov 2024 – Dec 2025<br>Queens, NY</p>
+        <div><h3>Law Office of Vinod J. Doddamani</h3><p class="role">Junior Security Analyst</p>
+        <p class="what">Rolled out multi-factor authentication across office systems, set up the office phone network and maintained workstations.</p></div>
+      </article>
+      <article class="job" data-build data-type>
+        <p class="meta">May 2023 – Nov 2024<br>Queens, NY</p>
+        <div><h3>Law Office of Jana Junuz</h3><p class="role">Technology Associate &amp; Developer</p>
+        <p class="what">Tuned Elasticsearch on AWS for sub-second search across 5,700+ documents and built Python indexing pipelines and a Java plagiarism checker.</p></div>
+      </article>
+      <article class="job" data-build data-type>
+        <p class="meta">Sep 2022 – May 2023<br>New York, NY</p>
+        <div><h3>KS Billing and Associates</h3><p class="role">IT Support Specialist</p>
+        <p class="what">Supported staff and systems, and recovered deleted server data to keep the business running.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" data-section>
+    <h2 data-build data-type>What I work with</h2>
+    <p class="sub" data-build data-type>The tools behind the work above.</p>
+    <div class="stack">
+      <div class="row"><span class="label" data-build data-type>Security</span>
+        <ul class="pills pop" data-build><li style="--i:0">Incident response</li><li style="--i:1">Elastic SIEM</li><li style="--i:2">Splunk</li><li style="--i:3">Nmap</li><li style="--i:4">OpenVAS</li><li style="--i:5">Metasploit</li><li style="--i:6">Wireshark</li></ul></div>
+      <div class="row"><span class="label" data-build data-type>Identity &amp; cloud</span>
+        <ul class="pills pop" data-build><li style="--i:0">IAM &amp; MFA</li><li style="--i:1">Passkeys</li><li style="--i:2">AWS</li><li style="--i:3">Oracle Cloud</li><li style="--i:4">Microsoft 365</li><li style="--i:5">Google Workspace</li></ul></div>
+      <div class="row"><span class="label" data-build data-type>Systems</span>
+        <ul class="pills pop" data-build><li style="--i:0">Linux</li><li style="--i:1">Docker</li><li style="--i:2">systemd</li><li style="--i:3">Caddy &amp; TLS</li><li style="--i:4">Tailscale</li><li style="--i:5">Cloudflare Workers</li></ul></div>
+      <div class="row"><span class="label" data-build data-type>Code &amp; AI</span>
+        <ul class="pills pop" data-build><li style="--i:0">Python</li><li style="--i:1">Bash</li><li style="--i:2">Swift</li><li style="--i:3">Java</li><li style="--i:4">Claude</li><li style="--i:5">Local LLMs</li><li style="--i:6">Twilio</li></ul></div>
+    </div>
+  </section>
+
+  <section class="block" data-section>
+    <h2 data-build data-type>Credentials</h2>
+    <p class="sub" data-build data-type>Certifications and education.</p>
+    <div class="creds">
+      <div class="cred" data-build data-type><span class="tag">Certified</span><h3>CompTIA Security+</h3><p class="meta">SY0-701 · March 2025</p></div>
+      <div class="cred" data-build data-type><span class="tag">In progress</span><h3>CompTIA CySA+</h3><p class="meta">Expected February 2027</p></div>
+      <div class="cred" data-build data-type><span class="tag">Magna Cum Laude</span><h3>BS Computer Information Systems</h3><p class="meta">Cyber Security Programming · DeVry University · 2025</p></div>
+      <div class="cred" data-build data-type><span class="tag">Degree</span><h3>AS IT &amp; Networking</h3><p class="meta">DeVry University · 2025</p></div>
+      <div class="cred" data-build data-type><span class="tag">With honors</span><h3>Programming Essentials</h3><p class="meta">Undergraduate certificate · DeVry University · 2025</p></div>
+    </div>
+  </section>
+
+  <section class="cta" data-section>
+    <h2 data-build data-type>Something to secure?</h2>
+    <p data-build data-type>Security reviews, hardening and careful automation.</p>
+    <ul class="links pop" data-build>
+      <li style="--i:0"><a class="primary" href="https://github.com/hardeep1608">See my work on GitHub ↗</a></li>
+    </ul>
+  </section>
 
   <footer class="foot" data-section>
-    <p data-build data-type>Hand-built in a single HTML file: no frameworks, eighteen cursors. Press R to watch it come together again.</p>
+    <p data-build data-type>This page was assembled live by 18 cursors as you scrolled. Press R to watch it again.</p>
   </footer>
 </main>
 
@@ -314,17 +369,17 @@
   /* ---- settings ---- */
   const FINALE_WORD = 'HARDEEP';           // try your first name
   const NAMES = ['Ava','Ben','Cleo','Dev','Eli','Fay','Gus','Hana','Ivo','Juno','Kai','Lena','Milo','Nia','Otto','Pia','Rui','Suki'];
-  const SECTION_CONCURRENCY = 4;         // sections built in parallel
+  const SECTION_CONCURRENCY = 3;         // sections built in parallel
   const MAX_SWARM = 420;                 // finale cursor count ceiling
   const PHOTO = 'me.jpg';                // portrait shown at the very end; the finale skips it if the file is missing
   const PHOTO_TOP_BIAS = 0.25;           // 0 = crop from the top of the photo, 0.5 = centre
   const MAX_PHOTO_SWARM = 1100;          // cursor ceiling for the portrait
-  const PHOTO_GAMMA = 2.4;               // higher = only the darkest parts of the photo become cursors
+  const PHOTO_GAMMA = 1.6;               // higher = only the darkest parts of the photo become cursors
   const photo = new Image();
   let photoOK = false;
   photo.onload = () => (photoOK = photo.naturalWidth > 0);
   photo.src = PHOTO;
-  const WORD_FONT = s => `900 ${s}px system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+  const WORD_FONT = s => `400 ${s}px Anton, Impact, "Arial Narrow Bold", sans-serif`;
 
   /* ---- setup ---- */
   const root = document.documentElement;
@@ -674,8 +729,8 @@
         for (let x = step / 2; x < D; x += step) {
           if (Math.hypot(x - r, y - r) > r - step / 2) continue;
           const v = Math.min(1, Math.max(0, (lum(((y | 0) * D + (x | 0)) * 4) - lo) / (hi - lo)));
-          const k = Math.pow(1 - v, PHOTO_GAMMA);
-          if (k > 0.3) out.push({ x, y, k });
+          const k = Math.pow(v, PHOTO_GAMMA);       // light parts become cursors on the dark page
+          if (k > 0.2) out.push({ x, y, k });
         }
       return out;
     };
