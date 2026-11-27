@@ -149,11 +149,46 @@
     html,body{background:#fff;color:#000} .project,.cred,.pills li{background:#fff;color:#000}
     [data-build]{opacity:1!important}
   }
+
+  /* ---------- one horizontal strip ---------- */
+  #stage{position:fixed;inset:0;overflow:hidden}
+  #track{position:relative;display:flex;height:100%;width:max-content;will-change:transform}
+  .artboard{display:flex;height:100%;max-width:none;margin:0;padding:0}
+  .artboard>header,.artboard>section{flex:none;height:100%;display:flex;flex-direction:column;justify-content:center;padding:6vh 5vw 9vh}
+  .artboard>header{width:100vw;padding-left:7vw;padding-right:7vw}
+  .hero{display:grid!important;grid-template-columns:minmax(0,1fr) min(34vw,360px);gap:6vw;align-content:center;min-height:0}
+  section.block{padding-top:6vh}
+  .artboard>section+section{border-left:1px solid var(--line)}
+  .grid{grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:300px;align-items:stretch}
+  .jobs{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:400px;column-gap:40px;border:0}
+  .job{display:block;padding:20px 0;border-bottom:0;border-top:1px solid var(--line)}
+  .job .meta{margin:0 0 8px}
+  .stack{width:min(860px,86vw)}
+  .creds{grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:290px}
+  .cta{width:100vw;align-items:center;text-align:center}
+  .cta .foot{margin:56px 0 0;padding:0;border:0}
+  h2{font-size:clamp(40px,7.5vh,84px)}
+  .sub{margin:12px 0 26px}
+  .project{padding:20px 20px 22px}
+  .project p{font-size:14px}
+  #progress{position:fixed;left:0;right:0;bottom:0;height:3px;z-index:96;background:rgba(255,255,255,.06)}
+  #progress i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+  #layer{height:100%}
+  html{scrollbar-width:none} html::-webkit-scrollbar{display:none}
+  @media (max-height:760px){ .project p{font-size:13px;line-height:1.45} .grid{grid-auto-columns:280px} h3{font-size:22px} .tag{margin-bottom:10px} }
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr!important;gap:28px}
+    .portrait{width:min(200px,50vw)!important;justify-self:start}
+    .grid{grid-auto-columns:78vw} .creds{grid-auto-columns:70vw} .jobs{grid-auto-columns:80vw}
+    .artboard>section{padding:9vh 7vw}
+  }
+  @media print{ #stage{position:static} #track{display:block;width:auto;transform:none!important} .artboard{display:block} .artboard>header,.artboard>section{height:auto;width:auto} #progress{display:none} }
 </style>
 </head>
 <body>
 
-<div class="frame-label"><span>Hardeep Singh — Portfolio</span><span id="dims"></span></div>
+<span id="dims" hidden></span>
+<div id="stage"><div id="track">
 
 <main class="artboard" id="cv">
   <header class="hero" data-section>
@@ -334,14 +369,15 @@
     <ul class="links pop" data-build>
       <li style="--i:0"><a class="primary" href="https://github.com/hardeep1608">See my work on GitHub ↗</a></li>
     </ul>
+    <p class="foot" data-build data-type>This page was assembled live by 18 cursors as you scrolled. Press R to watch it again.</p>
   </section>
 
-  <footer class="foot" data-section>
-    <p data-build data-type>This page was assembled live by 18 cursors as you scrolled. Press R to watch it again.</p>
-  </footer>
 </main>
-
 <div id="layer" aria-hidden="true"></div>
+</div></div>
+<div id="progress" aria-hidden="true"><i></i></div>
+
+
 <div id="avatars" aria-hidden="true"></div>
 
 <div id="intro" hidden>
@@ -431,14 +467,34 @@
     if (t && t !== 'none') { const m = new DOMMatrixReadOnly(t); c.x = m.m41; c.y = m.m42; }
   }
   const glideTime = (c, x, y) => Math.min(950, Math.max(280, 240 + Math.hypot(x - c.x, y - c.y) * 0.55));
+  const track = $('#track'), bar = $('#progress i');
+  const trackBox = () => track.getBoundingClientRect();
   function rectOf(el) {
-    const r = el.getBoundingClientRect();
-    return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
+    const r = el.getBoundingClientRect(), t = trackBox();
+    return { x: r.left - t.left, y: r.top - t.top, w: r.width, h: r.height };
   }
-  function sizeLayer() {
-    layer.style.height = '0px';
-    layer.style.height = Math.max(root.scrollHeight, document.body.scrollHeight) + 'px';
+  function sizeLayer() { layer.style.width = track.scrollWidth + 'px'; }
+
+  /* ---- vertical scrolling drives one smooth horizontal strip ---- */
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let maxX = 0, curX = 0, tgtX = 0;
+  function measure() {
+    maxX = Math.max(0, track.scrollWidth - innerWidth);
+    document.body.style.height = (maxX + innerHeight) + 'px';
+    tgtX = Math.min(maxX, scrollY);
   }
+  addEventListener('scroll', () => (tgtX = Math.min(maxX, scrollY)), { passive: true });
+  addEventListener('wheel', e => {            // sideways trackpad swipes move the strip too
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) scrollBy(0, e.deltaX);
+  }, { passive: true });
+  (function tick() {
+    curX += calm ? tgtX - curX : (tgtX - curX) * 0.1;
+    if (Math.abs(tgtX - curX) < 0.25) curX = tgtX;
+    track.style.transform = `translate3d(${-curX.toFixed(2)}px,0,0)`;
+    bar.style.transform = `scaleX(${maxX ? curX / maxX : 0})`;
+    requestAnimationFrame(tick);
+  })();
+  measure();
   function updateDims() {
     const r = $('#cv').getBoundingClientRect();
     $('#dims').textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
@@ -449,7 +505,8 @@
     if (roll < 0.35) x = 16 + Math.random() * Math.min(130, w * 0.12);
     else if (roll < 0.7) x = w - 60 - Math.random() * Math.min(150, w * 0.14);
     const y = 40 + Math.random() * Math.max(40, h - 110);
-    return { x: scrollX + x, y: scrollY + y };
+    const t = trackBox();
+    return { x: x - t.left, y: y - t.top };
   }
   function follow(r) {
     if (userScrolled) return;
@@ -652,7 +709,7 @@
     observer = new IntersectionObserver(entries => {
       if (!live(id)) return;
       entries.filter(e => e.isIntersecting).forEach(e => enqueueUpTo(e.target));
-    }, { rootMargin: '0px 0px -15% 0px', threshold: 0.01 });
+    }, { rootMargin: '0px -12% 0px 0px', threshold: 0.01 });
     sections.forEach(s => observer.observe(s));
 
     const worker = async () => {
@@ -748,7 +805,8 @@
 
     const { step, list } = wordPoints(FINALE_WORD);
     const size = Math.max(5, Math.min(14, step * 1.05));
-    const origins = cursors.map(c => { syncPos(c); return { x: c.x - scrollX, y: c.y - scrollY, color: c.color }; });
+    const tb = trackBox();
+    const origins = cursors.map(c => { syncPos(c); return { x: c.x + tb.left, y: c.y + tb.top, color: c.color }; });
     const swarm = document.createElement('div');
     swarm.id = 'swarm';
     document.body.appendChild(swarm);
@@ -861,7 +919,7 @@
   let resizeTimer = 0;
   addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (state === 'building') relock(); sizeLayer(); updateDims(); }, 150);
+    resizeTimer = setTimeout(() => { if (state === 'building') relock(); measure(); sizeLayer(); updateDims(); }, 150);
   });
 
   /* ---- boot ---- */
